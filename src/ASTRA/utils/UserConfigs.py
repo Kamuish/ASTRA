@@ -187,7 +187,7 @@ class InternalParameters:
             try:
                 parameter_def_information.apply_constraints_to_value(key, value)
             except InvalidConfiguration as exc:
-                logger.critical("User-given parameter {} does not meet the constraints", key)
+                logger.critical("User-given parameter {} does not meet the constraints", f"{key} -> {value}")
                 raise InternalError from exc
 
             self._user_configs[key] = value
