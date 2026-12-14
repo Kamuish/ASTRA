@@ -281,29 +281,27 @@ def load_POET_extra_information(self: "DataClass") -> None:
 
     if aux_path is not None:
         aux_path = Path(aux_path)
+        poe_to_header_map = {}
+
+        map_of_files: dict[str, list[int]] = defaultdict(list)
         for day, frameIDs in map_of_days.items():
-            all_aux_files = aux_path.glob(f"**/POET.INT.{day}*fits")
-
+            logger.debug(f"Handling {day} with ({len(frameIDs)} observations)")
             # OB name to frameID
-            map_of_files: dict[str, list[int]] = defaultdict(list)
-            for OBname, fID in zip(poet_ob_names, frameIDs):
-                map_of_files[OBname].append(fID)
-
-            poe_to_header_map = {}
-            for aux_file in all_aux_files:
+            for fID in frameIDs:
+                frame = self.get_frame_by_ID(fID)
+                map_of_files[frame.get_KW_value("OBS NAME")].append(fID)
+            # Iterate over all aux files of this day to find matches
+            for aux_file in aux_path.glob(f"**/POET.INT.{day}*fits"):
                 aux_header = fits.getheader(aux_file, ext=1)
                 aux_ob_name = aux_header["ESO OBS NAME"]
-                if aux_ob_name not in map_of_files:
-                    logger.debug(
-                        f"Could not find any frame for {aux_ob_name} in {aux_file}"
-                    )
-                    continue
-
                 poe_to_header_map[aux_ob_name] = aux_header
 
         for poet_ob_name, frameIDs in map_of_files.items():
-
+            logger.info(f"Starting {poet_ob_name} for {frameIDs}")
             head = poe_to_header_map.get(poet_ob_name)
+            if head is None:
+                logger.critical(f"No match for {poet_ob_name}")
+                continue 
 
             for frame in frameIDs:
                 frame = self.get_frame_by_ID(frame)
