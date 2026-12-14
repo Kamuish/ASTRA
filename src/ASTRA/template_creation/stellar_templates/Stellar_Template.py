@@ -531,7 +531,10 @@ class StellarTemplate(BaseTemplate, Spectral_Modelling, Spectral_Normalization):
             header[f"HIERARCH {key}"] = config_val
 
         for key, value in self.header_information.items():
-            header[f"HIERARCH {key}"] = value
+            try:
+                header[f"HIERARCH {key}"] = value
+            except Exception as e:
+                logger.critical(f"Failed to write {key=} due to {value=} ({e})")
 
         for key, value in self.get_miscInfo_of_template().items():
             if not isinstance(value, Iterable) and not isinstance(value, str):
