@@ -170,22 +170,29 @@ class SumStellar(StellarTemplate):
                 include_invalid=False,
             )
 
-            chosen_epochID = self.frameIDs_to_use[np.argmin(epoch_BERVs)]
-            self._reference_frameID = chosen_epochID
-            self._reference_filepath = dataClass.get_filename_from_frameID(
-                self._reference_frameID
-            )
+            for selected_ID in np.argsort(epoch_BERVs):
+                chosen_epochID = self.frameIDs_to_use[selected_ID]
+                try:
+                    wave_reference, _, _, _ = dataClass.get_frame_arrays_by_ID(chosen_epochID)
+                    self._reference_frameID = chosen_epochID
+                    self._reference_filepath = dataClass.get_filename_from_frameID(
+                        self._reference_frameID
+                    )
+                    wavelengths = remove_RVshift(
+                        wave_reference,
+                        stellar_RV=convert_data(
+                            self.sourceRVs[selected_ID],
+                            new_units=kilometer_second,
+                            as_value=True,
+                        ),
+                    )
+                    break 
+                except custom_exceptions.FrameError as e:
+                    logger.warning(f"Rejected {chosen_epochID} due to {e}, moving to next")
+                    continue 
+            else:
+                raise custom_exceptions.BadTemplateError("Couldn't select a valid reference")
 
-            wave_reference, _, _, _ = dataClass.get_frame_arrays_by_ID(chosen_epochID)
-
-            wavelengths = remove_RVshift(
-                wave_reference,
-                stellar_RV=convert_data(
-                    self.sourceRVs[np.argmin(epoch_BERVs)],
-                    new_units=kilometer_second,
-                    as_value=True,
-                ),
-            )
 
             logger.info(
                 "Using observation from {} as a basis for stellar template construction",
