@@ -811,6 +811,7 @@ class DataClass(BASE):
                 continue
 
             for frameID in available_frameIDs:
+                all_frameIDs.append(frameID)
                 if conditions is not None:
                     keep, flags = conditions.evaluate(self.get_frame_by_ID(frameID))
                     if not keep:
@@ -826,7 +827,6 @@ class DataClass(BASE):
                     value = frame.get_KW_value(KW)
 
                 output.append(value)
-                all_frameIDs.append(frameID)
 
         if return_frameIDs:
             return output, all_frameIDs
