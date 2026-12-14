@@ -327,10 +327,13 @@ class TelfitTelluric(TelluricTemplate):
             else:
                 logger.info(f"Using {kw} as the metric to select transmittance profile")
 
-            sort_inds = np.argsort(metric_to_select)
-            frames_to_search = np.asarray(frameIDs)[sort_inds][::-1]
+            if any(np.isfinite(metric_to_select)):
 
-            max_search_iterations = len(frameIDs)
+                sort_inds = np.argsort(metric_to_select)
+                frames_to_search = np.asarray(frameIDs)[sort_inds][::-1]
+                max_search_iterations = len(frameIDs)
+            else:
+                max_search_iterations = 0
             logger.info("Starting loop to retrive GDAS profile")
 
             found = True
