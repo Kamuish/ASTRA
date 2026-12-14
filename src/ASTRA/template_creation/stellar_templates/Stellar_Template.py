@@ -663,7 +663,7 @@ class StellarTemplate(BaseTemplate, Spectral_Modelling, Spectral_Normalization):
             fmt="%.3f",
         )
         fig.savefig(
-            metrics_path / f"order_pixel_rejection_{self._associated_subInst}.pdf"
+            metrics_path / f"order_pixel_rejection_{self._associated_subInst}.png"
         )
         plt.close(fig)
 
@@ -707,8 +707,12 @@ class StellarTemplate(BaseTemplate, Spectral_Modelling, Spectral_Normalization):
             self.spectra = hdulist["TEMP"].data
             self.wavelengths = hdulist["WAVE"].data
             self.uncertainties = hdulist["UNCERTAINTIES"].data
-            self.wave_air = hdulist["WAVE_AIR"].data
-
+            try:
+                self.wave_air = hdulist["WAVE_AIR"].data
+            except KeyError:
+                logger.warning(f"no air wavelenght for {self}")
+                self.wave_air = None 
+                
             mask = hdulist["MASK"].data.astype(bool)
             self.spectral_mask = Mask(initial_mask=mask)
             header = hdulist[0].header
