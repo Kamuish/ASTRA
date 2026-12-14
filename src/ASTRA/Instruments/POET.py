@@ -248,7 +248,7 @@ def load_POET_extra_information(self: "DataClass") -> None:
                 try:
                     row = sol_data[sol_data["file"] == raw_fname].iloc[0]
                 except IndexError:
-                    frame.add_to_status(f"No SOLYARIS info for {raw_fname}")
+                    frame.add_to_status(FATAL_KW(f"No SOLYARIS info for {raw_fname}"))
                     continue
 
                 rv_corr = row["corr_extinction_tot"] * kilometer_second
