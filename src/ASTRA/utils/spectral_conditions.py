@@ -480,8 +480,9 @@ class SNR_condition(ConditionModel):
     Mostly useful for the creation of the stellar template
     """
 
-    def __init__(self, minimum_SNR: float):
+    def __init__(self, minimum_SNR: float, order: None | int = None):
         self.minimum_SNR = minimum_SNR
+        self.order = order
         super().__init__()
 
         if minimum_SNR <= 0:
@@ -489,13 +490,17 @@ class SNR_condition(ConditionModel):
 
     @override
     def select_spectra(self, frame):
-        KW = np.asarray(frame.get_KW_value("orderwise_snrs"))
-        valid_orders = list(frame.valid_orders())
-        message = f"Did not pass SNR cutoff: {self.minimum_SNR:}"
+        KW = np.asarray(frame.get_KW_value("orderwise_SNRs"))
+
+        valid_orders = list(frame.valid_orders)
+        if self.order is not None:
+            valid_orders = [self.order]
+
+        message = f"Did not pass SNR cutoff ({self.minimum_SNR:}) for {valid_orders}"
         flag = (
-            VALID
+            USER_BLOCKED(message)
             if np.any(KW[valid_orders] < self.minimum_SNR)
-            else USER_BLOCKED(message)
+            else VALID
         )
         return flag
 
