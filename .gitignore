@@ -1,4 +1,9 @@
 
+# For telfit
+*gdas
+*tar.gz
+
+
 src/**/*html
 # Byte-compiled / optimized / DLL files
 __pycache__/
